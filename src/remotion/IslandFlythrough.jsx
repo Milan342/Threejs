@@ -1,16 +1,19 @@
 import React from 'react';
 import { ThreeCanvas } from '@remotion/three';
+import { useThree } from '@react-three/fiber';
 import {
   AbsoluteFill,
+  Easing,
   interpolate,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
+import { actorPositions, animalFocus, grassTufts } from '../sceneDetails';
 
 const trees = [
   [3.7, 2.8, 1],
   [4.7, 2, 0.75],
-  [1.5, 3.8, 0.85],
+  [4.8, 3.5, 0.85],
   [-0.5, 4.2, 0.7],
   [5, -1.1, 0.8],
 ];
@@ -22,10 +25,10 @@ const mountains = [
 ];
 
 const rocks = [
-  [0.2, 1.8, 1.1],
+  [-4.4, -1.5, 1.1],
   [-0.8, 2.5, 0.65],
   [3.4, 3.8, 0.55],
-  [-4.4, -1.5, 0.8],
+  [4.8, -1.6, 0.8],
 ];
 
 const clouds = [
@@ -64,6 +67,155 @@ const Tree = ({ x, z, scale }) => (
     <mesh position={[0, 2.85, 0]} castShadow>
       <coneGeometry args={[0.52, 1.15, 7]} />
       <FacetedMaterial color="#22c55e" />
+    </mesh>
+  </group>
+);
+
+const GrassTuft = ({ x, z, scale, seconds, index }) => (
+  <group
+    position={[x, 0.72, z]}
+    rotation={[0, 0, Math.sin(seconds * 1.8 + index) * 0.1]}
+    scale={scale}
+  >
+    {[
+      [-0.1, 0, -0.25],
+      [0.08, 0.04, 0.2],
+      [0, -0.08, 0.05],
+    ].map(([offsetX, offsetZ, lean], bladeIndex) => (
+      <mesh
+        key={bladeIndex}
+        position={[offsetX, 0.22, offsetZ]}
+        rotation={[0, 0, lean]}
+      >
+        <coneGeometry args={[0.07, 0.48, 4]} />
+        <FacetedMaterial color={index % 2 === 0 ? '#4d7c0f' : '#3f6212'} />
+      </mesh>
+    ))}
+  </group>
+);
+
+const Explorer = ({ seconds }) => (
+  <group
+    position={[
+      actorPositions.explorer[0],
+      actorPositions.explorer[1] + Math.sin(seconds * 2) * 0.025,
+      actorPositions.explorer[2],
+    ]}
+  >
+    <mesh position={[0, 0.88, 0]}>
+      <cylinderGeometry args={[0.16, 0.22, 0.62, 6]} />
+      <FacetedMaterial color="#2563eb" />
+    </mesh>
+    <mesh position={[0, 1.38, 0]}>
+      <icosahedronGeometry args={[0.21, 0]} />
+      <FacetedMaterial color="#f1c27d" />
+    </mesh>
+    {[-1, 1].map((side) => (
+      <mesh key={side} position={[side * 0.12, 0.25, 0]}>
+        <cylinderGeometry args={[0.065, 0.075, 0.4, 5]} />
+        <FacetedMaterial color="#1f2937" />
+      </mesh>
+    ))}
+    <group
+      position={[0.18, 1.12, 0]}
+      rotation={[0, 0, 0.8 + Math.sin(seconds * 4) * 0.35]}
+    >
+      <mesh position={[0.1, -0.17, 0]} rotation={[0, 0, -0.5]}>
+        <cylinderGeometry args={[0.055, 0.07, 0.42, 5]} />
+        <FacetedMaterial color="#f1c27d" />
+      </mesh>
+      <mesh position={[0.2, -0.36, 0]}>
+        <icosahedronGeometry args={[0.075, 0]} />
+        <FacetedMaterial color="#f1c27d" />
+      </mesh>
+    </group>
+    <mesh position={[-0.25, 0.91, 0]} rotation={[0, 0, 0.65]}>
+      <cylinderGeometry args={[0.055, 0.07, 0.42, 5]} />
+      <FacetedMaterial color="#f1c27d" />
+    </mesh>
+  </group>
+);
+
+const Sheep = ({ seconds }) => (
+  <group
+    position={[
+      actorPositions.sheep[0],
+      actorPositions.sheep[1] + Math.sin(seconds * 1.6) * 0.025,
+      actorPositions.sheep[2],
+    ]}
+  >
+    <mesh position={[0, 0.5, 0]} scale={[1.15, 0.8, 0.8]}>
+      <dodecahedronGeometry args={[0.48, 0]} />
+      <FacetedMaterial color="#f8fafc" />
+    </mesh>
+    <group position={[0.42, 0.62, 0]} rotation={[0, 0, 0.12 + Math.sin(seconds * 1.4) * 0.12]}>
+      <mesh scale={[1.15, 0.9, 0.9]}>
+        <icosahedronGeometry args={[0.25, 0]} />
+        <FacetedMaterial color="#4b5563" />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[0.18, 0.08, side * 0.12]}>
+          <sphereGeometry args={[0.035, 5, 4]} />
+          <FacetedMaterial color="#111827" />
+        </mesh>
+      ))}
+    </group>
+    {[-1, 1].flatMap((side) =>
+      [-1, 1].map((front) => (
+        <mesh
+          key={`${side}-${front}`}
+          position={[front * 0.28, 0.16, side * 0.2]}
+        >
+          <cylinderGeometry args={[0.045, 0.055, 0.32, 5]} />
+          <FacetedMaterial color="#374151" />
+        </mesh>
+      ))
+    )}
+  </group>
+);
+
+const Rabbit = ({ seconds }) => (
+  <group
+    position={[
+      actorPositions.rabbit[0],
+      actorPositions.rabbit[1] +
+        Math.max(0, Math.sin(seconds * 2.2)) * 0.22,
+      actorPositions.rabbit[2],
+    ]}
+  >
+    <mesh position={[-0.06, 0.35, 0]} scale={[1.25, 0.85, 0.85]}>
+      <dodecahedronGeometry args={[0.32, 0]} />
+      <FacetedMaterial color="#d6d3d1" />
+    </mesh>
+    <mesh position={[0.24, 0.64, 0]}>
+      <icosahedronGeometry args={[0.22, 0]} />
+      <FacetedMaterial color="#d6d3d1" />
+    </mesh>
+    {[-1, 1].map((side) => (
+      <mesh key={`eye-${side}`} position={[0.39, 0.68, side * 0.1]}>
+        <sphereGeometry args={[0.025, 5, 4]} />
+        <FacetedMaterial color="#1f2937" />
+      </mesh>
+    ))}
+    {[-1, 1].map((side) => (
+      <React.Fragment key={side}>
+        <mesh position={[0.2, 0.98, side * 0.1]} scale={[0.09, 0.3, 0.09]}>
+          <sphereGeometry args={[1, 6, 5]} />
+          <FacetedMaterial color="#d6d3d1" />
+        </mesh>
+        <mesh position={[0.25, 0.99, side * 0.1]} scale={[0.035, 0.2, 0.035]}>
+          <sphereGeometry args={[1, 5, 4]} />
+          <FacetedMaterial color="#f9a8d4" />
+        </mesh>
+        <mesh position={[0.1, 0.1, side * 0.16]}>
+          <sphereGeometry args={[0.14, 6, 5]} />
+          <FacetedMaterial color="#d6d3d1" />
+        </mesh>
+      </React.Fragment>
+    ))}
+    <mesh position={[-0.4, 0.42, 0]}>
+      <icosahedronGeometry args={[0.11, 0]} />
+      <FacetedMaterial color="#ffffff" />
     </mesh>
   </group>
 );
@@ -110,6 +262,7 @@ const IslandScene = () => {
 
   return (
     <>
+      <CameraRig />
       <color attach="background" args={['#87ceeb']} />
       <fog attach="fog" args={['#87ceeb', 18, 42]} />
       <ambientLight intensity={2} />
@@ -174,6 +327,19 @@ const IslandScene = () => {
         {rocks.map(([x, z, scale]) => (
           <Rock key={`${x}-${z}`} x={x} z={z} scale={scale} />
         ))}
+        {grassTufts.map(([x, z, scale], index) => (
+          <GrassTuft
+            key={index}
+            x={x}
+            z={z}
+            scale={scale}
+            seconds={seconds}
+            index={index}
+          />
+        ))}
+        <Explorer seconds={seconds} />
+        <Sheep seconds={seconds} />
+        <Rabbit seconds={seconds} />
       </group>
 
       {clouds.map(([x, y, z, scale], index) => (
@@ -192,14 +358,45 @@ const IslandScene = () => {
   );
 };
 
+const CameraRig = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const { camera } = useThree();
+  const seconds = frame / fps;
+  const angle = seconds * 0.15;
+  const focusX = animalFocus[0] * Math.cos(angle) + animalFocus[2] * Math.sin(angle);
+  const focusZ = -animalFocus[0] * Math.sin(angle) + animalFocus[2] * Math.cos(angle);
+  const zoom = interpolate(frame, [0, 65, 100, 165, 200, 239], [0, 0, 1, 1, 0, 0], {
+    easing: Easing.inOut(Easing.ease),
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const targetX = interpolate(zoom, [0, 1], [0, focusX]);
+  const targetY = interpolate(zoom, [0, 1], [1.2, 0.9]);
+  const targetZ = interpolate(zoom, [0, 1], [0, focusZ]);
+
+  camera.position.set(
+    targetX + interpolate(zoom, [0, 1], [11, 3.4]),
+    targetY + interpolate(zoom, [0, 1], [8, 2.7]),
+    targetZ + interpolate(zoom, [0, 1], [15, 4.8])
+  );
+  camera.lookAt(targetX, targetY, targetZ);
+
+  return null;
+};
+
 export const IslandFlythrough = () => {
   const frame = useCurrentFrame();
   const { width, height, durationInFrames } = useVideoConfig();
   const titleOpacity = interpolate(
     frame,
-    [0, 18, durationInFrames - 24, durationInFrames - 1],
-    [0, 1, 1, 0],
-    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+    [0, 18, 64, 80, 190, 210, durationInFrames - 1],
+    [0, 1, 1, 0, 0, 1, 0],
+    {
+      easing: Easing.inOut(Easing.ease),
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }
   );
 
   return (
